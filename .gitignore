@@ -1,0 +1,20 @@
+# Python caches & build outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Virtual environments & secrets
+.venv/
+venv/
+.env
+.env.*
+
+# Local databases & temp state
+*.db
+*.sqlite*
+*.log
+state.json
+ticket_state.json

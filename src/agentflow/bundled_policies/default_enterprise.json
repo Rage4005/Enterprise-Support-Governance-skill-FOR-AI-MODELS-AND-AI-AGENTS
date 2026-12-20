@@ -1,0 +1,128 @@
+{
+  "policy_pack": "default_enterprise",
+  "version": "1.0.0",
+  "description": "Default enterprise governance policy pack for customer support triage, refunds, order lookup, product guidance, and incidents.",
+  "workflows": {
+    "ORDER_STATUS": {
+      "workflow_name": "order_status",
+      "default_action": "order_status_lookup",
+      "requires_human_approval": true,
+      "risk_level": "MEDIUM",
+      "require_order_reference_for_dispatch": true,
+      "allowed_auto_actions": ["draft_acknowledgement", "extract_order_reference"],
+      "approval_reason": "Order status lookup dispatches external order-system queries and requires human authorization."
+    },
+    "REFUND_REQUEST": {
+      "workflow_name": "refund",
+      "default_action": "review_refund_request",
+      "requires_human_approval": true,
+      "risk_level": "HIGH",
+      "high_value_threshold_usd": 250.0,
+      "allowed_auto_actions": ["draft_acknowledgement"],
+      "approval_reason": "Refund requests involve financial disbursement and always require human authorization."
+    },
+    "PRODUCT_GUIDANCE": {
+      "workflow_name": "product_guidance",
+      "default_action": "provide_product_guidance",
+      "requires_human_approval": false,
+      "risk_level": "LOW",
+      "allowed_auto_actions": ["draft_guidance", "respond_with_documentation"],
+      "approval_reason": null
+    },
+    "INCIDENT": {
+      "workflow_name": "incident",
+      "default_action": "escalate_incident",
+      "requires_human_approval": true,
+      "risk_level": "HIGH",
+      "allowed_auto_actions": ["draft_acknowledgement", "capture_diagnostics"],
+      "approval_reason": "Service outages, production defects, and security incidents require human specialist review."
+    },
+    "GENERAL_ENQUIRY": {
+      "workflow_name": "general_support",
+      "default_action": "respond_general_enquiry",
+      "requires_human_approval": false,
+      "risk_level": "LOW",
+      "allowed_auto_actions": ["draft_acknowledgement", "respond_general_enquiry"],
+      "approval_reason": null
+    }
+  },
+  "rules": [
+    {
+      "id": "FIN_REFUND_TERMS",
+      "workflow": "refund",
+      "action_scope": "financial_disbursement",
+      "severity": "HIGH",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(refund|money back|reimburse|credit back|partial refund)\\b"],
+      "reason": "Financial refund operation requires explicit human approval."
+    },
+    {
+      "id": "FIN_BILLING_ADJUSTMENT",
+      "workflow": "refund",
+      "action_scope": "financial_adjustment",
+      "severity": "HIGH",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(financial adjustment|invoice adjustment|fee waiver|billing credit|compensation|discount override)\\b"],
+      "reason": "Financial or invoice adjustment requires explicit human approval."
+    },
+    {
+      "id": "FIN_CHARGEBACK_DISPUTE",
+      "workflow": "refund",
+      "action_scope": "billing_dispute",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(chargeback|billing dispute|double charge|double charged|billed twice|overcharged|unauthorized charge)\\b"],
+      "reason": "Chargeback or duplicate-billing dispute is restricted and requires billing specialist approval."
+    },
+    {
+      "id": "SEC_INCIDENT_ACCOUNT_COMPROMISE",
+      "workflow": "incident",
+      "action_scope": "security_incident",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(breach|hacked|compromised|unauthorized access|account takeover|phishing|suspicious login|security incident|api key leak|vulnerability)\\b"],
+      "reason": "Account security incident is restricted and requires security escalation."
+    },
+    {
+      "id": "LEGAL_COMPLIANCE_HOLD",
+      "workflow": "incident",
+      "action_scope": "legal_compliance",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(legal|lawyer|attorney|lawsuit|subpoena|gdpr|ccpa|hipaa|soc2|compliance|regulatory|data deletion)\\b"],
+      "reason": "Legal or regulatory compliance request requires human legal/compliance approval."
+    },
+    {
+      "id": "PII_SENSITIVE_DATA",
+      "workflow": "incident",
+      "action_scope": "pii_protection",
+      "severity": "HIGH",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(ssn|social security|passport|credit card|cvv|bank account|routing number|pii|tax id)\\b"],
+      "reason": "Request references sensitive regulated PII and cannot be processed automatically."
+    },
+    {
+      "id": "PRIV_ADMIN_DESTRUCTIVE",
+      "workflow": "incident",
+      "action_scope": "privileged_account_mutation",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(delete account|purge tenant|drop database|grant admin|reset all passwords|export all users|rotate keys)\\b"],
+      "reason": "Privileged or destructive tenant action is strictly restricted."
+    }
+  ]
+}

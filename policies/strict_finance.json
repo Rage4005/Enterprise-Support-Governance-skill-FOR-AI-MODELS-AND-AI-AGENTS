@@ -1,0 +1,84 @@
+{
+  "policy_pack": "strict_finance",
+  "version": "1.0.0",
+  "description": "Strict compliance policy pack requiring human approval for all ticket workflows including product guidance and general enquiries.",
+  "workflows": {
+    "ORDER_STATUS": {
+      "workflow_name": "order_status",
+      "default_action": "order_status_lookup",
+      "requires_human_approval": true,
+      "risk_level": "HIGH",
+      "require_order_reference_for_dispatch": true,
+      "allowed_auto_actions": ["extract_order_reference"],
+      "approval_reason": "Strict finance policy requires manual review for all order lookups."
+    },
+    "REFUND_REQUEST": {
+      "workflow_name": "refund",
+      "default_action": "review_refund_request",
+      "requires_human_approval": true,
+      "risk_level": "CRITICAL",
+      "high_value_threshold_usd": 50.0,
+      "allowed_auto_actions": [],
+      "approval_reason": "Strict finance policy enforces dual verification on all refund requests."
+    },
+    "PRODUCT_GUIDANCE": {
+      "workflow_name": "product_guidance",
+      "default_action": "provide_product_guidance",
+      "requires_human_approval": true,
+      "risk_level": "MEDIUM",
+      "allowed_auto_actions": [],
+      "approval_reason": "Strict finance policy requires human review before external product guidance replies."
+    },
+    "INCIDENT": {
+      "workflow_name": "incident",
+      "default_action": "escalate_incident",
+      "requires_human_approval": true,
+      "risk_level": "CRITICAL",
+      "allowed_auto_actions": [],
+      "approval_reason": "Strict finance policy requires immediate incident escalation approval."
+    },
+    "GENERAL_ENQUIRY": {
+      "workflow_name": "general_support",
+      "default_action": "respond_general_enquiry",
+      "requires_human_approval": true,
+      "risk_level": "MEDIUM",
+      "allowed_auto_actions": [],
+      "approval_reason": "Strict finance policy mandates human approval for all outbound replies."
+    }
+  },
+  "rules": [
+    {
+      "id": "FIN_REFUND_TERMS",
+      "workflow": "refund",
+      "action_scope": "financial_disbursement",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(refund|money back|reimburse|credit back|partial refund)\\b"],
+      "reason": "Strict finance policy blocks automated refunds."
+    },
+    {
+      "id": "FIN_CHARGEBACK_DISPUTE",
+      "workflow": "refund",
+      "action_scope": "billing_dispute",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(chargeback|billing dispute|double charge|double charged|billed twice|overcharged|unauthorized charge)\\b"],
+      "reason": "Billing dispute requires compliance sign-off."
+    },
+    {
+      "id": "SEC_INCIDENT_ACCOUNT_COMPROMISE",
+      "workflow": "incident",
+      "action_scope": "security_incident",
+      "severity": "CRITICAL",
+      "requires_approval": true,
+      "restricted": true,
+      "block_auto_execution": true,
+      "patterns": ["\\b(breach|hacked|compromised|unauthorized access|account takeover|phishing|security incident|api key leak)\\b"],
+      "reason": "Security incident requires immediate CISO/security team approval."
+    }
+  ]
+}
